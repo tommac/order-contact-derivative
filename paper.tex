@@ -1,0 +1,316 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{{\ttfamily\let\codeus\_\def\_{\codeus\allowbreak}#1}}
+\emergencystretch=1.5em
+
+\title[Nonlinear order-contact rigidity of the derivative]{Nonlinear order-contact rigidity of the Newton difference-quotient limit on everywhere-differentiable functions}
+\author{Tom Maciejewski}
+\address{Independent researcher, New Jersey, USA}
+\email{tommaciejewski4@gmail.com}
+\subjclass[2020]{26A24, 47H07, 39B62, 46E25}
+\keywords{derivative characterization, Newton difference quotient, order-contact comparison, Fermat extremum principle, Galilean equivariance, everywhere-differentiable functions, point derivations}
+
+\begin{document}
+
+\begin{abstract}
+Algebraic characterizations of the derivative operator, via linear point derivations (Newns and Walker, 1956) or nonlinear Leibniz and chain-rule equations (K\"onig and Milman, 2018), break down on the natural domain $\mathcal{D}(\mathbb{R})$ of everywhere-differentiable functions $f : \mathbb{R} \to \mathbb{R}$: derivatives $f'$ need not lie in $C(\mathbb{R})$, while for operators into $\mathbb{R}^{\mathbb{R}}$ (even on $C^1(\mathbb{R})$) the cotangent quotient $I_{x_0}/(\mathbb{R}(x - x_0) \oplus I_{x_0}^2)$ is infinite-dimensional. Meanwhile, Courr\`ege-type comparison characterizations (Guillen and Schwab, 2019) require $C^2$ paraboloids and Lipschitz continuity, both unavailable on $C^1(\mathbb{R})$ and $\mathcal{D}(\mathbb{R})$. We first prove an exact Peano-limit identification $I_{x_0}^2 = (x - x_0)I_{x_0} = \{h \in \mathcal{D}_{x_0} : h(x_0) = 0,\, \lim_{x \to x_0} h(x)/(x - x_0)^2 \in \mathbb{R}\}$ in the pointwise differentiability ring $\mathcal{D}_{x_0}$, yielding $2^{|\mathbb{R}|}$ wild linear Leibniz derivations on $C^1(\mathbb{R})$ and $\mathcal{D}(\mathbb{R})$. We then construct an integral-free rational-spline global $C^1(\mathbb{R})$ envelope $M(u) \ge |r(u)|$ with $M(0) = M'(0) = 0$ for every tangent-zero $r \in \mathcal{D}(\mathbb{R})$, and prove that on $\mathcal{A} \in \{C^1(\mathbb{R}), \mathcal{D}(\mathbb{R}), \mathcal{D}_{x_0}\}$, assuming no linearity, homogeneity, product/chain rule, or continuity on $T$ or $Tf$, three axioms (Galilean shear equivariance, Fermat global extremality, and global contact comparison) uniquely force $(Tf)(x) = \lim_{h \to 0} (f(x+h) - f(x))/h$. Closed-form counterexamples prove strict mutual independence of the axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Newton's difference-quotient limit
+\begin{equation}\label{eq:newton-def}
+  (Df)(x) := f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+\end{equation}
+defines the derivative on its exact natural domain: for a single basepoint $x_0 \in \mathbb{R}$, the pointwise differentiability ring
+\[
+  \mathcal{D}_{x_0} := \left\{f : \mathbb{R} \to \mathbb{R} \;\middle|\; \lim_{h \to 0} \frac{f(x_0 + h) - f(x_0)}{h} \text{ exists in } \mathbb{R}\right\},
+\]
+and globally on the real line, the intersection
+\[
+  \mathcal{D}(\mathbb{R}) := \bigcap_{x_0 \in \mathbb{R}} \mathcal{D}_{x_0}, \qquad C^1(\mathbb{R}) \subsetneq \mathcal{D}(\mathbb{R}) \subsetneq \mathcal{D}_{x_0}.
+\]
+Because~\eqref{eq:newton-def} is a \emph{definition}, asking why the derivative takes this exact form is a rigidity problem: what minimal structural properties on an unknown, possibly nonlinear operator $T : \mathcal{A} \to \mathbb{R}^{\mathbb{R}}$ (where $\mathbb{R}^{\mathbb{R}}$ denotes the set of \emph{all} functions $\mathbb{R} \to \mathbb{R}$, with no continuity or measurability imposed on $Tf$) uniquely force $T = D$?
+
+Two major characterization programs exist in the literature, and both encounter fundamental obstructions when confronted with $\mathcal{D}(\mathbb{R})$ (and even $C^1(\mathbb{R})$ when $Tf$ is not pre-assumed continuous):
+
+\begin{enumerate}
+  \item \emph{Algebraic operator equations (Leibniz and chain rules).} On $C^\infty(\mathbb{R})$, Hadamard's lemma writes every smooth function vanishing at $x_0$ as $c(x - x_0) + (x - x_0)^2 g(x)$ with $g \in C^\infty(\mathbb{R})$, so every linear Leibniz functional $\delta(fg) = f(x_0)\delta(g) + g(x_0)\delta(f)$ is a scalar multiple of $f'(x_0)$ (and Peetre's theorem~\cite{Peetre} characterizes linear support-nonincreasing operators on $C^\infty$ as finite-order differential operators). Removing linearity, K\"onig and Milman~\cite{KonigMilman} (see also Mr\v{c}un and \v{S}emrl~\cite{MrcunSemrl} and Artstein-Avidan and Milman~\cite{ArtsteinMilman}) classified operators $T : C^k(\Omega) \to C(\Omega)$ satisfying $T(fg) = (Tf)g + f(Tg)$ or $T(f \circ g) = (Tf \circ g)\cdot Tg$ without assuming additivity. Crucially, however, those theorems require the codomain of $T$ to be the space $C(\Omega)$ of \emph{continuous} functions (and still leave extra functional multipliers or entropy terms $c(x) f\ln|f| + d(x) f'$). On the natural domain $\mathcal{D}(\mathbb{R})$, derivatives need not be continuous: the classical Volterra--Pompeiu example $f(x) = x^2\sin(1/x)$ ($f(0) = 0$) belongs to $\mathcal{D}(\mathbb{R})$, yet $f'(x) = 2x\sin(1/x) - \cos(1/x)$ ($x \neq 0$), $f'(0) = 0$, does not belong to $C(\mathbb{R})$. Thus $D$ does not even map $\mathcal{D}(\mathbb{R})$ into $C(\mathbb{R})$. Conversely, if one enlarges the codomain to $\mathbb{R}^{\mathbb{R}}$, Newns and Walker~\cite{NewnsWalker} observed that on $C^k$ ($1 \le k < \infty$) the maximal ideal $I_{x_0} = \{f : f(x_0) = 0\}$ satisfies $\dim(I_{x_0}/I_{x_0}^2) = \infty$, creating $2^{|\mathbb{R}|}$ wild linear Leibniz derivations even on $C^1(\mathbb{R})$. (Carath\'eodory's factorization $f(x) - f(x_0) = \psi(x)(x - x_0)$ with $\psi$ continuous at $x_0$~\cite{Kuhn} reformulates differentiability of a single function $f$, rather than characterizing the operator $D$.)
+  \item \emph{Courr\`ege and viscosity comparison principles.} In partial differential equations, Courr\`ege~\cite{Courrege} characterized linear operators on $C^2_c(\mathbb{R}^d)$ satisfying the positive maximum principle, and Guillen and Schwab~\cite{GuillenSchwab} characterized \emph{Lipschitz-continuous} nonlinear operators on $C^2_b(\mathbb{R}^d)$ satisfying the Global Comparison Property ($g \le h$ and $g(x_0) = h(x_0) \implies (Tg)(x_0) \le (Th)(x_0)$) as min-max integro-differential second-order operators. Their proofs rely on testing against smooth quadratic paraboloids $f(x_0) + p(x - x_0) \pm \frac{1}{2}A(x - x_0)^2$ and bounded behavior at infinity. Both tools fail on $C^1(\mathbb{R})$ and $\mathcal{D}(\mathbb{R})$: near $0$, functions such as $|x|^{3/2} \in C^1(\mathbb{R})$ or $|x|^{3/2}\sin(1/x) \in \mathcal{D}(\mathbb{R})$ have zero derivative at $0$ yet admit \emph{no} local quadratic upper bound $A x^2$, while at infinity functions in $C^1(\mathbb{R})$ can grow arbitrarily fast (e.g., $x^2 e^{x^2}$), and we assume zero continuity or Lipschitz regularity on $T$.
+\end{enumerate}
+
+In this paper we resolve both obstructions simultaneously. First, we make the Newns--Walker algebraic obstruction completely explicit in $\mathcal{D}_{x_0}$ by proving an exact second-order Peano limit characterization of the squared ideal $I_{x_0}^2$. For any subalgebra $\mathcal{A} \subseteq \mathcal{D}_{x_0}$ containing $1$ and $x$, write $I_{x_0}(\mathcal{A}) := \{f \in \mathcal{A} : f(x_0) = 0\}$ and $I_{x_0}(\mathcal{A})^2 := \operatorname{span}_{\mathbb{R}}\{uv : u, v \in I_{x_0}(\mathcal{A})\}$.
+
+\begin{proposition}[Peano identification of $I_{x_0}^2$ and wild derivations]\label{prop:peano-ideal}
+Fix $x_0 \in \mathbb{R}$.
+\begin{enumerate}
+  \item $\mathcal{D}_{x_0}$ is a commutative $\mathbb{R}$-algebra under pointwise operations, every element of $I_{x_0}(\mathcal{D}_{x_0})^2$ is in fact a \emph{single} product in $(x - x_0)\,I_{x_0}(\mathcal{D}_{x_0})$, and for any $h \in \mathcal{D}_{x_0}$,
+  \begin{equation}\label{eq:peano-char}
+    h \in I_{x_0}(\mathcal{D}_{x_0})^2 \quad \Longleftrightarrow \quad h(x_0) = 0 \;\; \text{and} \;\; \lim_{x \to x_0} \frac{h(x)}{(x - x_0)^2} \text{ exists in } \mathbb{R}.
+  \end{equation}
+  \item For every algebra $\mathcal{A} \in \{C^1(\mathbb{R}), \mathcal{D}(\mathbb{R}), \mathcal{D}_{x_0}\}$, the uncountable family $\{f_\alpha(x) := |x - x_0|^{1+\alpha}\}_{\alpha \in (0, 1)} \subset C^1(\mathbb{R})$ is $\mathbb{R}$-linearly independent in $\mathcal{A}$ modulo $\mathbb{R}\cdot 1 \oplus \mathbb{R}(x - x_0) \oplus I_{x_0}(\mathcal{A})^2$. Consequently (in $\mathrm{ZFC}$), there exist $2^{|\mathbb{R}|}$ distinct $\mathbb{R}$-linear functionals $\delta : \mathcal{A} \to \mathbb{R}$ satisfying $\delta(fg) = f(x_0)\delta(g) + g(x_0)\delta(f)$ for all $f, g \in \mathcal{A}$ and $\delta(x - x_0) = 1$, yet $\delta(|x - x_0|^{3/2}) = 1 \neq 0 = f_{1/2}'(x_0)$.
+\end{enumerate}
+\end{proposition}
+
+To replace unavailable $C^2$ paraboloids on $C^1(\mathbb{R})$ and $\mathcal{D}(\mathbb{R})$ without introducing integration (so that no Fundamental Theorem of Calculus circularity can enter), we build an explicit global $C^1(\mathbb{R})$ majorant out of rational arches $u^2/(\delta_n + |u|)$ near the contact point and locally finite cubic splines away from it.
+
+\begin{lemma}[Integral-free global $C^1$ tangent-envelope lemma]\label{lem:envelope}
+Let $x_0 \in \mathbb{R}$ and let $r \in \mathcal{D}(\mathbb{R})$ satisfy $r(x_0) = 0$ and $\lim_{h \to 0} r(x_0 + h)/h = 0$. Then there exists an explicit nonnegative function $M \in C^1(\mathbb{R})$, constructed purely from rational functions and piecewise-cubic polynomials without integration, such that
+\begin{equation}\label{eq:M-props}
+  M(x_0) = 0, \qquad M'(x_0) = 0, \qquad \text{and} \qquad -M(x) \le r(x) \le M(x) \quad \forall x \in \mathbb{R}.
+\end{equation}
+In particular, for $\mathcal{A} \in \{C^1(\mathbb{R}), \mathcal{D}(\mathbb{R}), \mathcal{D}_{x_0}\}$, a function $r \in \mathcal{A}$ satisfies $r(x_0) = r'(x_0) = 0$ if and only if $r = p - q$ for two functions $p, q \in \mathcal{A}$ attaining global minima on $\mathbb{R}$ at $x_0$ with $p(x_0) = q(x_0) = 0$.
+\end{lemma}
+
+Armed with Lemma~\ref{lem:envelope}, we show that three purely geometric-kinematic axioms---requiring no vector-space structure, no multiplication or composition of functions, and no continuity on $T$ or $Tf$---uniquely isolate the Newton difference-quotient limit~\eqref{eq:newton-def}.
+
+\begin{theorem}[Nonlinear order-contact rigidity of the derivative]\label{thm:main}
+Let $\mathcal{A}$ be either $C^1(\mathbb{R})$ or $\mathcal{D}(\mathbb{R})$, and let $T : \mathcal{A} \to \mathbb{R}^{\mathbb{R}}$ be an arbitrary map (with no linearity, additivity, homogeneity, Leibniz rule, chain rule, or continuity of $T$ or $Tf$ assumed). Then $T$ satisfies:
+\begin{enumerate}
+  \item[\textup{(G)}] \emph{Galilean shear equivariance:} for every $f \in \mathcal{A}$ and every affine function $\ell(x) = mx + b$ ($m, b \in \mathbb{R}$), $T(f + \ell) = Tf + m$;
+  \item[\textup{(F)}] \emph{Fermat global extremality:} if $g \in \mathcal{A}$ attains either a global minimum or a global maximum on $\mathbb{R}$ at $x_0 \in \mathbb{R}$, then $(Tg)(x_0) = 0$;
+  \item[\textup{(M)}] \emph{Global contact comparison:} if $g, h \in \mathcal{A}$ satisfy $g(x) \le h(x)$ for all $x \in \mathbb{R}$ and $g(x_0) = h(x_0)$ at $x_0 \in \mathbb{R}$, then $(Tg)(x_0) \le (Th)(x_0)$,
+\end{enumerate}
+if and only if $T$ is the Newton difference-quotient limit operator:
+\begin{equation}\label{eq:T-is-D}
+  (Tf)(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} \qquad \forall f \in \mathcal{A},\; \forall x \in \mathbb{R}.
+\end{equation}
+Likewise, for a fixed point $x_0 \in \mathbb{R}$, an arbitrary functional $\tau : \mathcal{D}_{x_0} \to \mathbb{R}$ satisfies $\tau(f + \ell) = \tau(f) + m$ for affine $\ell(x) = mx + b$, $\tau(g) = 0$ whenever $g \in \mathcal{D}_{x_0}$ attains a global extremum at $x_0$, and $\tau(g) \le \tau(h)$ whenever $g \le h$ on $\mathbb{R}$ with $g(x_0) = h(x_0)$, if and only if $\tau(f) = \lim_{h \to 0} (f(x_0 + h) - f(x_0))/h$ for all $f \in \mathcal{D}_{x_0}$.
+\end{theorem}
+
+\begin{corollary}[Emergent algebraic and Darboux regularity laws]\label{cor:emergent}
+Every map $T : \mathcal{D}(\mathbb{R}) \to \mathbb{R}^{\mathbb{R}}$ satisfying the nonlinear axioms~\textup{(G)}, \textup{(F)}, and~\textup{(M)} is automatically $\mathbb{R}$-linear, obeys the Leibniz rule $T(fg) = (Tf)g + f(Tg)$ and the chain rule $T(f \circ g) = ((Tf) \circ g)\cdot Tg$, and maps every $f \in \mathcal{D}(\mathbb{R})$ to a Baire-class-$1$ function $Tf$ possessing the Darboux intermediate-value property on $\mathbb{R}$.
+\end{corollary}
+
+Notice how~(F) eliminates every second-order elliptic and nonlocal L\'evy operator permitted by Courr\`ege--Guillen--Schwab comparison: at the vertex $x_0 = 0$ of $g(x) = x^2$, the second derivative $g''(0) = 2$ and nonlocal difference $g(1) + g(-1) - 2g(0) = 2$ are strictly positive, whereas two-sided Fermat extremality~(F) forces $(Tg)(0) = 0$ on both convex minima ($+x^2$) and concave maxima ($-x^2$). Our final result demonstrates that all three axioms~(G), (F), and~(M) are mutually independent.
+
+\begin{proposition}[Strict mutual independence of~\textup{(G)}, \textup{(F)}, and~\textup{(M)}]\label{prop:independence}
+On both $\mathcal{A} = C^1(\mathbb{R})$ and $\mathcal{A} = \mathcal{D}(\mathbb{R})$, dropping any single axiom among~\textup{(G)}, \textup{(F)}, and~\textup{(M)} admits explicit closed-form integral-free operators $T \neq D$, even under strong supplementary symmetries:
+\begin{enumerate}
+  \item \emph{Dropping~\textup{(G)} (while keeping exact affine calibration $T(mx + b) \equiv m$, translation invariance, \textup{(F)}, and~\textup{(M)}):}
+  \begin{equation}\label{eq:T-no-G}
+    (T_{\mathrm{no\text{-}G}} f)(x) := f'(x) + \frac{|f'(x)|}{1 + |f'(x)|}\,\arctan\bigl(f(x + 1) - f(x) - f'(x)\bigr)
+  \end{equation}
+  satisfies $T_{\mathrm{no\text{-}G}}(mx + b) \equiv m$, \textup{(F)}, and~\textup{(M)}, yet $(T_{\mathrm{no\text{-}G}}(x + x^2))(0) = 1 + \frac{\pi}{8} \neq 1$.
+  \item \emph{Dropping~\textup{(F)} (while keeping $\mathbb{R}$-linearity, translation invariance, \textup{(G)}, and~\textup{(M)}):}
+  \begin{equation}\label{eq:T-no-F}
+    (T_{\mathrm{no\text{-}F}} f)(x) := f'(x) + f(x + 1) + f(x - 1) - 2f(x)
+  \end{equation}
+  is $\mathbb{R}$-linear and satisfies~\textup{(G)} and~\textup{(M)}, yet $(T_{\mathrm{no\text{-}F}}(x^2))(0) = 2 \neq 0$.
+  \item \emph{Dropping~\textup{(M)} (while keeping positive $1$-homogeneity, translation invariance, \textup{(G)}, and~\textup{(F)}):} Putting $r_+(f, x) := f(x + 1) - f(x) - f'(x)$ and $r_-(f, x) := f(x - 1) - f(x) + f'(x)$,
+  \begin{equation}\label{eq:T-no-M}
+    (T_{\mathrm{no\text{-}M}} f)(x) := f'(x) + \sqrt{\max\bigl(r_+(f, x),\, 0\bigr)\,\max\bigl(-r_-(f, x),\, 0\bigr)}
+  \end{equation}
+  satisfies~\textup{(G)} and~\textup{(F)}, yet $(T_{\mathrm{no\text{-}M}}(x^3))(0) = 1 \neq 0$ and violates~\textup{(M)} on $x^3 \le \max(x, 0)^3$ at $x_0 = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Axiomatic ledger and non-circularity]\label{rem:ledger}
+All proofs below use only elementary real analysis of limits and Lagrange's Mean Value Theorem on rational and polynomial functions, without Riemann or Lebesgue integration anywhere in Lemma~\ref{lem:envelope}, Theorem~\ref{thm:main}, or Proposition~\ref{prop:independence}. Proposition~\ref{prop:peano-ideal}(1), Lemma~\ref{lem:envelope}, Theorem~\ref{thm:main}, Corollary~\ref{cor:emergent}, and Proposition~\ref{prop:independence} hold in $\mathrm{ZF}$ without the Axiom of Choice (we define the dyadic sequence $\delta_n = 2^{-k_n}$ canonically in $\mathrm{ZF}$ in Step~1 of Lemma~\ref{lem:envelope}); only the Hamel-basis construction of wild derivations in Proposition~\ref{prop:peano-ideal}(2) invokes $\mathrm{ZFC}$.
+\end{remark}
+
+\section{Exact Peano Identification of $I_{x_0}^2$ and Breakdown of Linear Derivations}
+
+\begin{proof}[Proof of Proposition~\ref{prop:peano-ideal}]
+(1) Closure of $\mathcal{D}_{x_0}$ under $\mathbb{R}$-linear combinations and pointwise products follows directly from the standard limit laws: if $f, g \in \mathcal{D}_{x_0}$, then $f(x_0 + h) \to f(x_0)$ as $h \to 0$, so
+\[
+  \frac{(fg)(x_0 + h) - (fg)(x_0)}{h} = f(x_0 + h)\,\frac{g(x_0 + h) - g(x_0)}{h} + g(x_0)\,\frac{f(x_0 + h) - f(x_0)}{h}
+\]
+converges as $h \to 0$ to $f(x_0)g'(x_0) + g(x_0)f'(x_0) \in \mathbb{R}$.
+
+Now let $h = \sum_{i=1}^m u_i v_i \in I_{x_0}(\mathcal{D}_{x_0})^2$ with $u_i, v_i \in I_{x_0}(\mathcal{D}_{x_0})$. Since $u_i(x_0) = v_i(x_0) = 0$, we have $h(x_0) = 0$, and for $x \neq x_0$,
+\[
+  \frac{h(x)}{(x - x_0)^2} = \sum_{i=1}^{m} \left(\frac{u_i(x) - u_i(x_0)}{x - x_0}\right)\left(\frac{v_i(x) - v_i(x_0)}{x - x_0}\right) \longrightarrow \sum_{i=1}^{m} u_i'(x_0)\,v_i'(x_0) \in \mathbb{R}
+\]
+as $x \to x_0$. Conversely, suppose $h \in \mathcal{D}_{x_0}$ satisfies $h(x_0) = 0$ and $L_2 := \lim_{x \to x_0} h(x)/(x - x_0)^2 \in \mathbb{R}$. Put $u(x) := x - x_0 \in I_{x_0}(\mathcal{D}_{x_0})$, and define $v : \mathbb{R} \to \mathbb{R}$ by
+\[
+  v(x) := \begin{cases}
+    \dfrac{h(x)}{x - x_0}, & x \neq x_0, \\[6pt]
+    0, & x = x_0.
+  \end{cases}
+\]
+Then $v(x_0) = 0$, and its difference quotient at $x_0$ satisfies
+\[
+  \lim_{x \to x_0} \frac{v(x) - v(x_0)}{x - x_0} = \lim_{x \to x_0} \frac{h(x)}{(x - x_0)^2} = L_2 \in \mathbb{R}.
+\]
+Hence $v \in I_{x_0}(\mathcal{D}_{x_0})$ (with $v'(x_0) = L_2$), and $h(x) = (x - x_0)v(x) = u(x)v(x) \in (x - x_0)I_{x_0}(\mathcal{D}_{x_0}) \subseteq I_{x_0}(\mathcal{D}_{x_0})^2$. Because every $h \in I_{x_0}(\mathcal{D}_{x_0})^2$ satisfies the right-hand side of~\eqref{eq:peano-char} and therefore factors as $(x - x_0)v(x)$, we also have $I_{x_0}(\mathcal{D}_{x_0})^2 = (x - x_0)I_{x_0}(\mathcal{D}_{x_0})$.
+
+(2) For each $\alpha \in (0, 1)$, $f_\alpha(x) = |x - x_0|^{1+\alpha}$ has derivative $f_\alpha'(x) = (1+\alpha)\operatorname{sgn}(x - x_0)|x - x_0|^\alpha$ for $x \neq x_0$ and $f_\alpha'(x_0) = \lim_{h \to 0} |h|^{1+\alpha}/h = 0$, which is continuous on $\mathbb{R}$; thus $f_\alpha \in C^1(\mathbb{R}) \subset \mathcal{D}(\mathbb{R}) \subset \mathcal{D}_{x_0}$. Suppose toward a contradiction that for some $0 < \alpha_1 < \alpha_2 < \cdots < \alpha_k < 1$, constants $c_1, \ldots, c_k, a, b \in \mathbb{R}$ with $c_1 \neq 0$, and $h \in I_{x_0}(\mathcal{A})^2 \subseteq I_{x_0}(\mathcal{D}_{x_0})^2$, we have
+\begin{equation}\label{eq:lin-dep}
+  \sum_{j=1}^{k} c_j |x - x_0|^{1+\alpha_j} = a + b(x - x_0) + h(x) \qquad \forall x \in \mathbb{R}.
+\end{equation}
+Evaluating~\eqref{eq:lin-dep} at $x = x_0$ using $h(x_0) = 0$ gives $a = 0$. By part~(1), $L_2 := \lim_{x \to x_0} h(x)/(x - x_0)^2$ exists in $\mathbb{R}$, so $\lim_{x \to x_0} h(x)/(x - x_0) = L_2 \cdot 0 = 0$; dividing~\eqref{eq:lin-dep} by $x - x_0$ ($x > x_0$) and letting $x \to x_0^+$ gives $0 = b + 0$, so $b = 0$. Now divide~\eqref{eq:lin-dep} for $x > x_0$ by $(x - x_0)^{1+\alpha_1}$:
+\[
+  c_1 + \sum_{j=2}^{k} c_j (x - x_0)^{\alpha_j - \alpha_1} = \frac{h(x)}{(x - x_0)^2}\,(x - x_0)^{1 - \alpha_1}.
+\]
+Since $\alpha_j - \alpha_1 > 0$ for $j \ge 2$ and $1 - \alpha_1 > 0$, letting $x \to x_0^+$ sends the left-hand side to $c_1 \neq 0$ and the right-hand side to $L_2 \cdot 0 = 0$, a contradiction.
+
+Consequently, inside the quotient vector space $V := I_{x_0}(\mathcal{A})/I_{x_0}(\mathcal{A})^2$, the coset $[x - x_0]$ and the continuum-many cosets $\{[f_\alpha]\}_{\alpha \in (0, 1)}$ are $\mathbb{R}$-linearly independent, so $\dim_{\mathbb{R}} V = |\mathbb{R}|$. In $\mathrm{ZFC}$, extend $\{[x - x_0]\} \cup \{[f_\alpha]\}_{\alpha \in (0, 1)}$ to a Hamel basis $\mathcal{B}$ of $V$. Any assignment of real values on $\mathcal{B}$ satisfying $[x - x_0] \mapsto 1$ and $[f_{1/2}] \mapsto 1$ (there are $|\mathbb{R}|^{|\mathbb{R}|} = 2^{|\mathbb{R}|}$ such assignments across $\{[f_\alpha]\}_{\alpha \neq 1/2}$) defines an $\mathbb{R}$-linear map $\bar{\delta} : V \to \mathbb{R}$. Extending $\bar{\delta}$ to $\delta : \mathcal{A} \to \mathbb{R}$ by $\delta(f) := \bar{\delta}\bigl([f - f(x_0)\cdot 1]\bigr)$ gives $\delta(1) = 0$, $\delta(x - x_0) = 1$, $\delta(f_{1/2}) = 1 \neq 0$, and for all $f, g \in \mathcal{A}$, since $(f - f(x_0))(g - g(x_0)) \in I_{x_0}(\mathcal{A})^2 \subseteq \ker\delta$,
+\[
+  \delta(fg) = \delta\bigl(f(x_0)g + g(x_0)f - f(x_0)g(x_0)\cdot 1\bigr) = f(x_0)\delta(g) + g(x_0)\delta(f). \qedhere
+\]
+\end{proof}
+
+\section{The Integral-Free Global $C^1$ Tangent-Envelope Lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:envelope}]
+By translating $u = x - x_0$, we may assume without loss of generality that $x_0 = 0$, so $r \in \mathcal{D}(\mathbb{R})$ satisfies $r(0) = 0$ and $\lim_{u \to 0} |r(u)|/|u| = 0$. Every $r \in \mathcal{D}(\mathbb{R})$ is differentiable everywhere on $\mathbb{R}$, hence continuous on $\mathbb{R}$, and therefore attains a finite maximum on every compact interval.
+
+\emph{Step~1 (Canonical local rational-arch series).} Because $\lim_{u \to 0} |r(u)|/|u| = 0$, for each integer $n \ge 1$ the set of integers $k \ge n$ such that $|r(u)| \le 2^{-(n+1)}|u|$ for all $|u| \le 2^{-k}$ is nonempty. Define inductively in pure $\mathrm{ZF}$ the integer $k_1 \ge 1$ as the least positive integer $k \ge 1$ with $|r(u)| \le 2^{-2}|u|$ on $[-2^{-k}, 2^{-k}]$, and for $n \ge 2$ define $k_n$ as the least integer $k > k_{n-1}$ with $|r(u)| \le 2^{-(n+1)}|u|$ on $[-2^{-k}, 2^{-k}]$. Setting $\delta_n := 2^{-k_n}$, we obtain a strictly decreasing sequence $\frac{1}{2} \ge \delta_1 > \delta_2 > \cdots > 0$ with $\delta_n \le 2^{-n}$ and
+\begin{equation}\label{eq:r-delta-bound}
+  |r(u)| \le 2^{-(n+1)}|u| \qquad \text{whenever } |u| \le \delta_n \;\; (n \ge 1).
+\end{equation}
+
+For each $n \ge 1$, define the elementary rational arch $\phi_n : \mathbb{R} \to [0, \infty)$ by
+\[
+  \phi_n(u) := \frac{u^2}{\delta_n + |u|}.
+\]
+Clearly $\phi_n(0) = 0$, and $\lim_{u \to 0} \phi_n(u)/u = \lim_{u \to 0} u/(\delta_n + |u|) = 0$, so $\phi_n'(0) = 0$. For $u > 0$, the quotient rule on $u^2/(\delta_n + u)$ gives $\phi_n'(u) = (2\delta_n u + u^2)/(\delta_n + u)^2$, while for $u < 0$, the quotient rule on $u^2/(\delta_n - u)$ gives $\phi_n'(u) = (2\delta_n u - u^2)/(\delta_n - u)^2$. Thus for all $u \in \mathbb{R}$,
+\begin{equation}\label{eq:phi-bounds}
+  0 \le \phi_n(u) \le |u|, \qquad
+  \phi_n'(u) = \operatorname{sgn}(u)\,\frac{2\delta_n|u| + u^2}{(\delta_n + |u|)^2}, \qquad
+  |\phi_n'(u)| < \frac{2(\delta_n + |u|)^2}{(\delta_n + |u|)^2} = 2,
+\end{equation}
+and $|\phi_n'(u)| \le (2\delta_n|u| + u^2)/\delta_n^2 \to 0 = \phi_n'(0)$ as $u \to 0$, so $\phi_n \in C^1(\mathbb{R})$.
+
+Define the local envelope series
+\[
+  M_{\mathrm{loc}}(u) := 4\sum_{n=1}^{\infty} 2^{-n} \phi_n(u) \qquad (u \in \mathbb{R}),
+\]
+which converges absolutely for every $u \in \mathbb{R}$ since $0 \le 4\cdot 2^{-n}\phi_n(u) \le 4|u|\,2^{-n}$, with $M_{\mathrm{loc}}(0) = 0$. Likewise, $S(u) := 4\sum_{n=1}^\infty 2^{-n}\phi_n'(u)$ converges absolutely and uniformly on $\mathbb{R}$ since $|4\cdot 2^{-n}\phi_n'(u)| \le 8\cdot 2^{-n}$. We verify $M_{\mathrm{loc}}'(u) = S(u)$ and continuity of $S$ directly without integrals: fix $u \in \mathbb{R}$ and $\varepsilon > 0$, and choose an integer $N \ge 1$ such that $16\cdot 2^{-N} < \varepsilon/2$. For any $h \neq 0$ and each $n \ge N + 1$, Lagrange's Mean Value Theorem applied to $\phi_n$ between $u$ and $u + h$ gives $\bigl(\phi_n(u+h) - \phi_n(u)\bigr)/h = \phi_n'(c_{n,h})$ for some $c_{n,h}$ between $u$ and $u + h$, so $|\bigl(\phi_n(u+h) - \phi_n(u)\bigr)/h - \phi_n'(u)| < 2 + 2 = 4$ by~\eqref{eq:phi-bounds}. Therefore
+\begin{align*}
+  \left|\frac{M_{\mathrm{loc}}(u + h) - M_{\mathrm{loc}}(u)}{h} - S(u)\right|
+  &\le 4\sum_{n=1}^{N} 2^{-n}\left|\frac{\phi_n(u + h) - \phi_n(u)}{h} - \phi_n'(u)\right|
+       + 4\sum_{n=N+1}^{\infty} 2^{-n}\cdot 4 \\
+  &< 4\sum_{n=1}^{N} 2^{-n}\left|\frac{\phi_n(u + h) - \phi_n(u)}{h} - \phi_n'(u)\right| + \frac{\varepsilon}{2}.
+\end{align*}
+Choosing $\eta > 0$ so that $0 < |h| < \eta$ implies $|\bigl(\phi_n(u+h) - \phi_n(u)\bigr)/h - \phi_n'(u)| < \varepsilon/8$ for the finite set $1 \le n \le N$ yields $|\bigl(M_{\mathrm{loc}}(u+h) - M_{\mathrm{loc}}(u)\bigr)/h - S(u)| < \varepsilon$. By the exact same finite-plus-tail splitting $|S(v) - S(u)| \le 4\sum_{n=1}^N 2^{-n}|\phi_n'(v) - \phi_n'(u)| + 16\cdot 2^{-N}$, $S$ is continuous at every $u \in \mathbb{R}$. Hence $M_{\mathrm{loc}} \in C^1(\mathbb{R})$ with $M_{\mathrm{loc}}(0) = 0$ and $M_{\mathrm{loc}}'(0) = S(0) = 0$.
+
+Now check that $M_{\mathrm{loc}}(u) \ge |r(u)|$ on $[-\delta_1, \delta_1]$: at $u = 0$ both vanish, while for any $u$ with $0 < |u| \le \delta_1$, since $\delta_n \downarrow 0$, there is a unique index $n \ge 1$ with $\delta_{n+1} < |u| \le \delta_n$. Retaining only the $(n + 1)$-st term of $M_{\mathrm{loc}}(u)$ and using $\delta_{n+1} + |u| < 2|u|$ together with~\eqref{eq:r-delta-bound} gives
+\[
+  M_{\mathrm{loc}}(u) \ge 4\cdot 2^{-(n+1)}\,\frac{u^2}{\delta_{n+1} + |u|}
+  > 4\cdot 2^{-(n+1)}\,\frac{u^2}{2|u|} = 2^{-n}|u| > 2^{-(n+1)}|u| \ge |r(u)|.
+\]
+
+\emph{Step~2 (Locally finite cubic-spline tail away from $0$).} Since $\delta_1 \le 1/2 < 1$, define the compact-interval maxima
+\[
+  C_0 := \max_{\delta_1 \le |u| \le 1} |r(u)|, \qquad
+  C_k := \max_{k \le |u| \le k+1} |r(u)| \quad (k \in \mathbb{Z}_{>0}).
+\]
+For any threshold $a > 0$, the cubic ramp $\psi_a(u) := \max(|u| - a, 0)^3$ vanishes identically on $[-a, a]$ and has continuous derivative $\psi_a'(u) = 3\operatorname{sgn}(u)\max(|u| - a, 0)^2$ on all of $\mathbb{R}$ (since left and right derivatives at $u = \pm a$ both vanish). Set
+\[
+  M_{\mathrm{far}}(u) := \frac{8 C_0}{\delta_1^3}\,\psi_{\delta_1/2}(u) + \sum_{k=1}^{\infty} 8 C_k\,\psi_{k - 1/2}(u) \qquad (u \in \mathbb{R}).
+\]
+On every bounded interval $[-R, R]$, only terms with $k - 1/2 < R$ are nonzero, so $M_{\mathrm{far}}$ is a locally finite sum of $C^1(\mathbb{R})$ functions that vanishes identically on $[-\delta_1/2, \delta_1/2]$; hence $M_{\mathrm{far}} \in C^1(\mathbb{R})$ with $M_{\mathrm{far}}(0) = M_{\mathrm{far}}'(0) = 0$. For $\delta_1 \le |u| \le 1$, we have $|u| - \delta_1/2 \ge \delta_1/2$, so $(8C_0/\delta_1^3)\psi_{\delta_1/2}(u) \ge C_0 \ge |r(u)|$; for $k \le |u| \le k + 1$ ($k \ge 1$), we have $|u| - (k - 1/2) \ge 1/2$, so $8C_k \psi_{k-1/2}(u) \ge 8C_k (1/2)^3 = C_k \ge |r(u)|$.
+
+\emph{Step~3 (Global envelope and difference-of-minima decomposition).} Defining the function $M(x) := M_{\mathrm{loc}}(x - x_0) + M_{\mathrm{far}}(x - x_0)$ yields $M \in C^1(\mathbb{R})$ satisfying~\eqref{eq:M-props} on all of $\mathbb{R}$ (since $M_{\mathrm{loc}} \ge |r|$ on $[x_0 - \delta_1, x_0 + \delta_1]$ and $M_{\mathrm{far}} \ge |r|$ outside $(x_0 - \delta_1, x_0 + \delta_1)$, with both nonnegative everywhere).
+
+Finally, for $\mathcal{A} \in \{C^1(\mathbb{R}), \mathcal{D}(\mathbb{R})\}$, if $r \in \mathcal{A}$ satisfies $r(x_0) = r'(x_0) = 0$, then $M \in C^1(\mathbb{R}) \subseteq \mathcal{A}$, so $p := M + r \in \mathcal{A}$ and $q := M \in \mathcal{A}$ satisfy $p(x) \ge 0 = p(x_0)$, $q(x) \ge 0 = q(x_0)$ for all $x \in \mathbb{R}$, and $r = p - q$. When $\mathcal{A} = \mathcal{D}_{x_0}$, we do not even need continuity away from $x_0$: $p(x) := \max(r(x), 0)$ and $q(x) := \max(-r(x), 0)$ satisfy $|p(x)|/|x - x_0| \le |r(x)|/|x - x_0| \to 0$ and $|q(x)|/|x - x_0| \le |r(x)|/|x - x_0| \to 0$ as $x \to x_0$, so $p, q \in \mathcal{D}_{x_0}$ attain global minima $0$ at $x_0$ with $r = p - q$. Conversely, if $r = p - q$ where $p, q \in \mathcal{A}$ attain global minima on $\mathbb{R}$ at $x_0$ with $p(x_0) = q(x_0) = 0$, then $r(x_0) = 0$ and Fermat's extremum theorem gives $p'(x_0) = q'(x_0) = 0$, so $r'(x_0) = p'(x_0) - q'(x_0) = 0$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}, Corollary~\ref{cor:emergent}, and Proposition~\ref{prop:independence}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:emergent}]
+\emph{Necessity of~\textup{(G)}, \textup{(F)}, and~\textup{(M)} for $D$.} For $f \in \mathcal{D}_{x_0}$ and $\ell(x) = mx + b$,
+\[
+  \frac{(f + \ell)(x_0 + h) - (f + \ell)(x_0)}{h} = \frac{f(x_0 + h) - f(x_0)}{h} + m \longrightarrow f'(x_0) + m \qquad (h \to 0),
+\]
+giving~(G). If $g \in \mathcal{D}_{x_0}$ attains a global minimum at $x_0$, then $\bigl(g(x_0 + h) - g(x_0)\bigr)/h \ge 0$ for $h > 0$ (so $g'(x_0) \ge 0$) and $\le 0$ for $h < 0$ (so $g'(x_0) \le 0$), giving $g'(x_0) = 0$; applying the same argument to $-g$ covers global maxima, proving~(F). If $g, h \in \mathcal{D}_{x_0}$ satisfy $g \le h$ on $\mathbb{R}$ and $g(x_0) = h(x_0)$, then for $t > 0$, $\bigl(g(x_0 + t) - g(x_0)\bigr)/t \le \bigl(h(x_0 + t) - h(x_0)\bigr)/t$, so letting $t \to 0^+$ yields $g'(x_0) \le h'(x_0)$, proving~(M) (in fact $t \to 0^-$ also yields $g'(x_0) \ge h'(x_0)$, so $g'(x_0) = h'(x_0)$).
+
+\emph{Sufficiency of~\textup{(G)}, \textup{(F)}, and~\textup{(M)}.} Let $\mathcal{A} \in \{C^1(\mathbb{R}), \mathcal{D}(\mathbb{R})\}$, suppose $T : \mathcal{A} \to \mathbb{R}^{\mathbb{R}}$ satisfies~(G), (F), and~(M), and fix any $f \in \mathcal{A}$ and any point $x_0 \in \mathbb{R}$. Set
+\[
+  m := \lim_{h \to 0} \frac{f(x_0 + h) - f(x_0)}{h} \in \mathbb{R}, \qquad
+  \ell(x) := -mx + \bigl(mx_0 - f(x_0)\bigr), \qquad
+  r(x) := f(x) + \ell(x).
+\]
+Since $\ell$ is affine with slope $-m$, we have $r \in \mathcal{A}$, and axiom~(G) evaluated at $x_0$ gives
+\[
+  (Tr)(x_0) = (Tf)(x_0) - m \quad \Longleftrightarrow \quad (Tf)(x_0) = m + (Tr)(x_0).
+\]
+By definition of $r$, $r(x_0) = 0$ and $\lim_{h \to 0} r(x_0 + h)/h = m - m = 0$. Let $M \in C^1(\mathbb{R}) \subseteq \mathcal{A}$ be the nonnegative envelope function provided by Lemma~\ref{lem:envelope}, and define $g_- := -M \in \mathcal{A}$ and $g_+ := M \in \mathcal{A}$. (For a pointwise functional $\tau : \mathcal{D}_{x_0} \to \mathbb{R}$, set instead $g_-(x) := \min(r(x), 0) \in \mathcal{D}_{x_0}$ and $g_+(x) := \max(r(x), 0) \in \mathcal{D}_{x_0}$.) Then:
+\begin{itemize}
+  \item $g_-(x) \le 0 = g_-(x_0)$ for all $x \in \mathbb{R}$, so $g_-$ attains a global maximum on $\mathbb{R}$ at $x_0$; by~(F), $(Tg_-)(x_0) = 0$.
+  \item $g_+(x) \ge 0 = g_+(x_0)$ for all $x \in \mathbb{R}$, so $g_+$ attains a global minimum on $\mathbb{R}$ at $x_0$; by~(F), $(Tg_+)(x_0) = 0$.
+  \item For all $x \in \mathbb{R}$, $g_-(x) \le r(x) \le g_+(x)$, with contact $g_-(x_0) = r(x_0) = g_+(x_0) = 0$ at $x_0$; applying~(M) first to $g_- \le r$ at $x_0$ and then to $r \le g_+$ at $x_0$ yields
+  \[
+    0 = (Tg_-)(x_0) \le (Tr)(x_0) \le (Tg_+)(x_0) = 0,
+  \]
+  forcing $(Tr)(x_0) = 0$.
+\end{itemize}
+Therefore $(Tf)(x_0) = m + 0 = \lim_{h \to 0} \bigl(f(x_0 + h) - f(x_0)\bigr)/h$ (and $\tau(f) = m$ in the pointwise $\mathcal{D}_{x_0}$ setting). Since $f \in \mathcal{A}$ and $x_0 \in \mathbb{R}$ were arbitrary, Theorem~\ref{thm:main} is proved.
+
+For Corollary~\ref{cor:emergent}, Theorem~\ref{thm:main} identifies $T = D$ on $\mathcal{D}(\mathbb{R})$, from which $\mathbb{R}$-linearity, the Leibniz product rule, and the chain rule follow from the elementary limit laws for~\eqref{eq:newton-def}; moreover, for every $f \in \mathcal{D}(\mathbb{R})$, $(Tf)(x) = \lim_{n \to \infty} n\bigl(f(x + n^{-1}) - f(x)\bigr)$ is a pointwise limit of continuous functions (hence Baire class~$1$), and if $(Tf)(a) < \gamma < (Tf)(b)$ with $a < b$, the continuous auxiliary function $x \mapsto f(x) - \gamma x$ attains its minimum on $[a, b]$ at an interior point $c \in (a, b)$ (since its right derivative at $a$ is $(Tf)(a) - \gamma < 0$ and its left derivative at $b$ is $(Tf)(b) - \gamma > 0$), giving $(Tf)(c) = \gamma$ (Darboux's theorem).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:independence}]
+Observe first that whenever $g, h \in \mathcal{D}(\mathbb{R})$ satisfy $g \le h$ on $\mathbb{R}$ and $g(x_0) = h(x_0)$, their difference $h - g \in \mathcal{D}(\mathbb{R})$ attains a global minimum $0$ at $x_0$, so Fermat's property for $D$ immediately gives $g'(x_0) = h'(x_0)$.
+
+(1) Consider $T_{\mathrm{no\text{-}G}}$ in~\eqref{eq:T-no-G}. For any affine $\ell(x) = mx + b$, we have $\ell'(x) = m$ and $\ell(x + 1) - \ell(x) - \ell'(x) = 0$, so $\arctan(0) = 0$ and $(T_{\mathrm{no\text{-}G}} \ell)(x) = m$. If $g \in \mathcal{A}$ attains a global minimum or maximum at $x_0$, then $g'(x_0) = 0$, so $|g'(x_0)|/(1 + |g'(x_0)|) = 0$ and $(T_{\mathrm{no\text{-}G}} g)(x_0) = 0$, proving~(F). If $g \le h$ on $\mathbb{R}$ and $g(x_0) = h(x_0)$, then $g'(x_0) = h'(x_0)$ and $g(x_0 + 1) \le h(x_0 + 1)$, so
+\[
+  g(x_0 + 1) - g(x_0) - g'(x_0) \le h(x_0 + 1) - h(x_0) - h'(x_0).
+\]
+Since $\arctan$ is nondecreasing on $\mathbb{R}$ and $|g'(x_0)|/(1 + |g'(x_0)|) = |h'(x_0)|/(1 + |h'(x_0)|) \ge 0$, it follows that $(T_{\mathrm{no\text{-}G}} g)(x_0) \le (T_{\mathrm{no\text{-}G}} h)(x_0)$, proving~(M). Yet for $f(x) = x + x^2 \in C^1(\mathbb{R})$ at $x_0 = 0$, we have $f(0) = 0$, $f'(0) = 1$, and $f(1) = 2$, so
+\[
+  \bigl(T_{\mathrm{no\text{-}G}}(x + x^2)\bigr)(0) = 1 + \frac{1}{1 + 1}\,\arctan(2 - 0 - 1) = 1 + \frac{\pi}{8} \neq 1 = f'(0).
+\]
+
+(2) Consider $T_{\mathrm{no\text{-}F}}$ in~\eqref{eq:T-no-F}, which is manifestly $\mathbb{R}$-linear. For any affine $\ell(x) = mx + b$, we have $\ell(x + 1) + \ell(x - 1) - 2\ell(x) = m(x + 1) + b + m(x - 1) + b - 2(mx + b) = 0$, so $T_{\mathrm{no\text{-}F}}(f + \ell) = T_{\mathrm{no\text{-}F}} f + m$, proving~(G). If $g \le h$ on $\mathbb{R}$ and $g(x_0) = h(x_0)$, then $g'(x_0) = h'(x_0)$, $g(x_0 \pm 1) \le h(x_0 \pm 1)$, and $-2g(x_0) = -2h(x_0)$, so $(T_{\mathrm{no\text{-}F}} g)(x_0) \le (T_{\mathrm{no\text{-}F}} h)(x_0)$, proving~(M). Yet for $g(x) = x^2 \in C^1(\mathbb{R})$ (which attains a global minimum at $0$), $(T_{\mathrm{no\text{-}F}} g)(0) = 0 + 1 + 1 - 0 = 2 \neq 0$.
+
+(3) Consider $T_{\mathrm{no\text{-}M}}$ in~\eqref{eq:T-no-M}. Adding an affine function $\ell(x) = mx + b$ shifts $f'(x)$ by $+m$ while leaving both second-order remainders unchanged:
+\[
+  r_+(f + \ell, x) = \bigl(f(x + 1) + m(x + 1) + b\bigr) - \bigl(f(x) + mx + b\bigr) - \bigl(f'(x) + m\bigr) = r_+(f, x),
+\]
+and likewise $r_-(f + \ell, x) = r_-(f, x)$; hence $T_{\mathrm{no\text{-}M}}(f + \ell) = T_{\mathrm{no\text{-}M}} f + m$, proving~(G) (and positive $1$-homogeneity $T_{\mathrm{no\text{-}M}}(\lambda f) = \lambda\,T_{\mathrm{no\text{-}M}} f$ for $\lambda \ge 0$ is immediate). If $g \in \mathcal{A}$ attains a global minimum at $x_0$, then $g'(x_0) = 0$ and $r_-(g, x_0) = g(x_0 - 1) - g(x_0) \ge 0$, so $\max(-r_-(g, x_0), 0) = 0$ and $(T_{\mathrm{no\text{-}M}} g)(x_0) = 0$; symmetrically, if $g$ attains a global maximum at $x_0$, then $g'(x_0) = 0$ and $r_+(g, x_0) = g(x_0 + 1) - g(x_0) \le 0$, so $\max(r_+(g, x_0), 0) = 0$ and $(T_{\mathrm{no\text{-}M}} g)(x_0) = 0$, proving~(F). Yet for $g(x) = x^3 \in C^1(\mathbb{R})$ and $h(x) = \max(x, 0)^3 \in C^1(\mathbb{R})$, we have $g(x) \le h(x)$ for all $x \in \mathbb{R}$ and $g(0) = h(0) = 0$, while $r_+(g, 0) = 1$ and $r_-(g, 0) = -1$ give
+\[
+  (T_{\mathrm{no\text{-}M}} g)(0) = 0 + \sqrt{1 \cdot 1} = 1 > 0 = (T_{\mathrm{no\text{-}M}} h)(0),
+\]
+violating both~\eqref{eq:T-is-D} and~(M).
+\end{proof}
+
+\begin{remark}[Ancillary verification]\label{rem:ancillary}
+All proofs in this article are self-contained pen-and-paper arguments. The standalone Python~3 script \code{anc/verify.py} (standard library only), archived at \href{https://doi.org/10.5281/zenodo.24945419}{\nolinkurl{doi:10.5281/zenodo.24945419}} and \url{https://github.com/tommac/order-contact-derivative}, checks over $\mathbb{Q}$ and numerically the rational-arch derivative estimates~\eqref{eq:phi-bounds}, the global $C^1$ rational-spline majorant $M(u) \ge |r(u)|$ of Lemma~\ref{lem:envelope} on oscillatory non-$C^2$ test functions, and all three mutual-independence counterexample operators~\eqref{eq:T-no-G}--\eqref{eq:T-no-M} of Proposition~\ref{prop:independence}.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{ArtsteinMilman}
+S.~Artstein-Avidan and V.~Milman, The concept of duality in convex analysis, and the characterization of the Legendre transform, \emph{Ann. of Math. (2)} \textbf{169} (2009), no.~2, 661--674, \href{https://doi.org/10.4007/annals.2009.169.661}{\nolinkurl{doi:10.4007/annals.2009.169.661}}.
+
+\bibitem{Courrege}
+P.~Courr\`ege, Sur la forme int\'egro-diff\'erentielle des op\'erateurs de $C_k^\infty$ dans $C$ satisfaisant au principe du maximum, \emph{S\'em. Th\'eorie du Potentiel (Brelot--Choquet--Deny)} \textbf{10} (1965/66), no.~1, exp.~no.~2, 1--38.
+
+\bibitem{GuillenSchwab}
+N.~Guillen and R.~W. Schwab, Min-max formulas for nonlocal elliptic operators, \emph{Calc. Var. Partial Differential Equations} \textbf{58} (2019), no.~6, Paper No.~209, 79~pp., \href{https://doi.org/10.1007/s00526-019-1631-z}{\nolinkurl{doi:10.1007/s00526-019-1631-z}}.
+
+\bibitem{KonigMilman}
+H.~K\"onig and V.~Milman, \emph{Operator Relations Characterizing Derivatives}, Birkh\"auser/Springer, Cham, 2018, \href{https://doi.org/10.1007/978-3-030-00241-1}{\nolinkurl{doi:10.1007/978-3-030-00241-1}}.
+
+\bibitem{Kuhn}
+S.~H. Kuhn, The derivative \`a la Carath\'eodory, \emph{Amer. Math. Monthly} \textbf{98} (1991), no.~1, 40--44, \href{https://doi.org/10.1080/00029890.1991.11995701}{\nolinkurl{doi:10.1080/00029890.1991.11995701}}.
+
+\bibitem{MrcunSemrl}
+J.~Mr\v{c}un and P.~\v{S}emrl, Multiplicative bijections between algebras of differentiable functions, \emph{Ann. Acad. Sci. Fenn. Math.} \textbf{32} (2007), no.~2, 471--480.
+
+\bibitem{NewnsWalker}
+W.~F. Newns and A.~G. Walker, Tangent planes to a differentiable manifold, \emph{J. London Math. Soc.} \textbf{31} (1956), no.~4, 400--407, \href{https://doi.org/10.1112/jlms/s1-31.4.400}{\nolinkurl{doi:10.1112/jlms/s1-31.4.400}}.
+
+\bibitem{Peetre}
+J.~Peetre, Rectification \`a l'article ``Une caract\'erisation abstraite des op\'erateurs diff\'erentiels'', \emph{Math. Scand.} \textbf{8} (1960), 116--120, \href{https://doi.org/10.7146/math.scand.a-10598}{\nolinkurl{doi:10.7146/math.scand.a-10598}}.
+
+\end{thebibliography}
+
+\end{document}

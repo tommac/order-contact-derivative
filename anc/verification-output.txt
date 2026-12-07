@@ -1,0 +1,5 @@
+$ python3 anc/verify.py
+[PASS] 1. Rational-arch derivative identities and uniform bound |phi'(u)| < 2 verified over Q.
+[PASS] 2. Integral-free global C^1 rational-spline majorant verified across 12 decades.
+[PASS] 3. Strict mutual independence of (G), (F), and (M) verified.
+ALL CHECKS PASSED.
