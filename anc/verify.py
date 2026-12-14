@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standalone symbolic and finite-witness verification suite for:
 Nonlinear order-contact rigidity of the Newton difference-quotient limit
-on everywhere-differentiable functions.
+on everywhere-differentiable functions (v3.0.0).
 
 Uses only the Python 3 standard library (fractions, math) with explicit
 RuntimeError checks so that offline container replay runs identically under -O.
@@ -10,7 +10,7 @@ from fractions import Fraction
 import math
 
 
-def require(cond, msg):
+def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(f"Verification failed: {msg}")
 
@@ -64,13 +64,13 @@ def poly_deriv(a, idx):
     return poly_clean(out)
 
 
-def check_symbolic_arch_and_shear_identities():
-    # 1a. Symbolic quotient-rule numerator and uniform slope bound |phi'(u)| < 2 in Q[delta, u]:
+def check_symbolic_arch_and_shear_identities() -> None:
+    # 1a. Symbolic quotient-rule numerator and sharp uniform slope bound |phi'(u)| < 1 in Q[delta, u]:
     nv = 2
     delta, u = poly_var(0, nv), poly_var(1, nv)
     two = poly_const(2, nv)
 
-    # For u > 0, phi(u) = u^2 / (delta + u).
+    # For u > 0, phi(u) = u^2 / (delta + u), phi'(u) = (2*delta*u + u^2) / (delta + u)^2 = 1 - delta^2 / (delta + u)^2.
     num_pos = poly_mul(u, u)
     den_pos = poly_add(delta, u)
     qrule_num_pos = poly_sub(
@@ -80,16 +80,11 @@ def check_symbolic_arch_and_shear_identities():
     expected_num_pos = poly_add(poly_mul(two, poly_mul(delta, u)), poly_mul(u, u))
     require(poly_sub(qrule_num_pos, expected_num_pos) == {}, "Symbolic positive-branch arch derivative failed")
 
-    # Gap numerator: 2*(delta + u)^2 - (2*delta*u + u^2) == 2*delta^2 + 2*delta*u + u^2
-    gap_num = poly_sub(poly_mul(two, poly_mul(den_pos, den_pos)), qrule_num_pos)
-    expected_gap = poly_add(
-        poly_mul(two, poly_mul(delta, delta)),
-        poly_add(poly_mul(two, poly_mul(delta, u)), poly_mul(u, u)),
-    )
-    require(poly_sub(gap_num, expected_gap) == {}, "Symbolic gap 2*(delta+u)^2 - num != 2*delta^2 + 2*delta*u + u^2")
-    require(all(c > 0 for c in gap_num.values()), "Gap polynomial coefficients must all be strictly positive")
+    # Sharp gap numerator: (delta + u)^2 - (2*delta*u + u^2) == delta^2 (> 0 for delta > 0), proving |phi'(u)| < 1:
+    sharp_gap = poly_sub(poly_mul(den_pos, den_pos), qrule_num_pos)
+    require(sharp_gap == poly_mul(delta, delta), "Sharp gap (delta+u)^2 - (2*delta*u+u^2) != delta^2")
 
-    # For u < 0, phi(u) = u^2 / (delta - u).
+    # For u < 0, phi(u) = u^2 / (delta - u):
     den_neg = poly_sub(delta, u)
     qrule_num_neg = poly_sub(
         poly_mul(poly_deriv(num_pos, 1), den_neg),
@@ -98,14 +93,13 @@ def check_symbolic_arch_and_shear_identities():
     expected_num_neg = poly_sub(poly_mul(two, poly_mul(delta, u)), poly_mul(u, u))
     require(poly_sub(qrule_num_neg, expected_num_neg) == {}, "Symbolic negative-branch arch derivative failed")
 
-    # 1b. Symbolic Galilean shear invariance of T_{no-F} and second-order remainders r_+, r_- in
-    # Q[x, m, b, f0, fp1, fm1, df0]:
+    # 1b. Symbolic Galilean shear equivariance of T_{no-F} (T_{no-F}(f + m*x + b) = T_{no-F}(f) + m)
+    #     and shear invariance of second-order remainders r_+, r_- in Q[x, m, b, f0, fp1, fm1, df0]:
     nv7 = 7
     x, m, b_var, f0, fp1, fm1, df0 = [poly_var(i, nv7) for i in range(nv7)]
     one = poly_const(1, nv7)
     two7 = poly_const(2, nv7)
 
-    # Sheared values at x, x+1, x-1 and derivative at x:
     g0 = poly_add(f0, poly_add(poly_mul(m, x), b_var))
     gp1 = poly_add(fp1, poly_add(poly_mul(m, poly_add(x, one)), b_var))
     gm1 = poly_add(fm1, poly_add(poly_mul(m, poly_sub(x, one)), b_var))
@@ -113,7 +107,7 @@ def check_symbolic_arch_and_shear_identities():
 
     t_nof_f = poly_sub(poly_add(df0, poly_add(fp1, fm1)), poly_mul(two7, f0))
     t_nof_g = poly_sub(poly_add(dg0, poly_add(gp1, gm1)), poly_mul(two7, g0))
-    require(poly_sub(t_nof_g, poly_add(t_nof_f, m)) == {}, "Symbolic Galilean equivariance of T_{no-F} failed")
+    require(poly_sub(t_nof_g, poly_add(t_nof_f, m)) == {}, "Symbolic Galilean shear equivariance of T_{no-F} failed")
 
     rp_f = poly_sub(poly_sub(fp1, f0), df0)
     rp_g = poly_sub(poly_sub(gp1, g0), dg0)
@@ -123,52 +117,42 @@ def check_symbolic_arch_and_shear_identities():
     require(poly_sub(rm_g, rm_f) == {}, "Symbolic shear invariance of r_- failed")
 
 
-def check_envelopes_on_everywhere_differentiable_witness():
-    # Everywhere-differentiable witness r in D(R) \ C^1(R) with NO piecewise cap or derivative jump:
-    # r(u) = |u|^{3/2} sin(1/u) + u^2 (cosh(u) - 1) for u != 0, r(0) = 0.
-    def r_func(val):
+def check_exact_thresholds_and_sampled_envelopes() -> None:
+    # 2a. Exact Fraction proof of conservative dyadic thresholds delta_n = 2^{-(2n + 4)} (n = 1, ..., 30)
+    #     for r(u) = |u|^{3/2} sin(1/u) + u^2 (cosh(u) - 1).
+    #     Analytically, for 0 <= d <= 1, cosh(d) - 1 = sum_{j>=1} d^{2j}/(2j)! <= d^2 * sum_{j>=1} 2^{-j} = d^2,
+    #     so sup_{|u|<=d} |r(u)|/|u| <= sqrt(d) + d*(cosh(d) - 1) <= sqrt(d) + d^3.
+    #     With delta_n = 2^{-(2n + 4)}, sqrt(delta_n) = 2^{-(n + 2)} is an exact rational, avoiding any
+    #     floating-point underflow of cosh(d) - 1!
+    deltas_q = []
+    for n in range(1, 31):
+        dn_q = Fraction(1, 1 << (2 * n + 4))
+        sqrt_dn_q = Fraction(1, 1 << (n + 2))
+        upper_slope_q = sqrt_dn_q + dn_q * dn_q * dn_q
+        target_q = Fraction(1, 1 << (n + 1))
+        require(upper_slope_q < target_q, f"Exact rational threshold bound failed at n={n}")
+        deltas_q.append(dn_q)
+
+    deltas = [float(d) for d in deltas_q]
+    d1 = deltas[0]    # 2^{-6} = 0.015625
+    d30 = deltas[-1]  # 2^{-64} (exact IEEE-754 binary power)
+    require(d1 == 2.0 ** (-6) and d30 == 2.0 ** (-64), "Exact binary power conversion failed")
+
+    # 2b. Sampled IEEE-754 numerical illustration of BOTH E(u) and truncated M_{30,6}(u) on the
+    #     SAME 1,403-point grid {0} U {+-u_j : j=0..700} spanning [delta_30, 6.8] including exact endpoints:
+    def r_func(val: float) -> float:
         if val == 0.0:
             return 0.0
         a = abs(val)
         return (a**1.5) * math.sin(1.0 / val) + (val * val) * (math.cosh(a) - 1.0)
 
-    # Analytic even, strictly increasing majorant B(|u|) >= |r(u)| on all of R:
-    # |r(u)| <= |u|^{3/2} + u^2 (cosh(|u|) - 1) =: B(|u|).
-    def analytic_bound(a):
+    def analytic_bound(a: float) -> float:
         return (a**1.5) + (a * a) * (math.cosh(a) - 1.0)
-
-    # 2a. Check the short same-domain majorant E(u) = sqrt(r(u)^2 + u^4) in D(R):
-    for j in range(200):
-        mag = 10.0 ** (-14.0 + 14.75 * j / 199.0)
-        for pt in (-mag, mag):
-            rv = r_func(pt)
-            ev = math.hypot(rv, pt * pt)
-            require(-ev <= rv <= ev, "Same-domain majorant E(u) = sqrt(r(u)^2 + u^4) failed")
-
-    # 2b. Truncated (N=30 arches, K=6 outer ramps) C^1 rational-spline majorant M_{30,6}(u)
-    # using rigorous analytic two-sided annulus suprema C_0^* = B(1), C_m^* = B(m + 1),
-    # certified on {0} U {u in R : delta_30 <= |u| <= 7}:
-    deltas = []
-    prev_k = 0
-    for n in range(1, 31):
-        k = max(n, prev_k + 1)
-        while True:
-            d = 2.0 ** (-k)
-            # On |u| <= d, |r(u)|/|u| <= B(d)/d = sqrt(d) + d*(cosh(d) - 1):
-            if math.sqrt(d) + d * (math.cosh(d) - 1.0) <= 2.0 ** (-(n + 1)):
-                break
-            k += 1
-        deltas.append(2.0 ** (-k))
-        prev_k = k
-
-    d1 = deltas[0]
-    d30 = deltas[-1]
-    require(d1 <= 0.5 and d30 < 1e-18, f"Unexpected dyadic thresholds d1={d1}, d30={d30}")
 
     c0_bound = analytic_bound(1.0)
     ck_bounds = {m: analytic_bound(float(m + 1)) for m in range(1, 7)}
 
-    def m_trunc(val):
+    def m_trunc(val: float) -> float:
         a = abs(val)
         m_loc = 4.0 * sum(
             (2.0 ** (-idx)) * (a * a) / (dn + a) for idx, dn in enumerate(deltas, start=1)
@@ -182,19 +166,45 @@ def check_envelopes_on_everywhere_differentiable_witness():
     require(m_trunc(0.0) == 0.0, "M_{30,6}(0) != 0")
     require(m_trunc(1e-12) / 1e-12 < 1e-3, "Tangent-zero slope check failed at 1e-12")
 
-    # Test two-sided grid across certified truncation window [d30, 6.8] (including asymmetric signs):
+    pos_mags = [d30 * ((6.8 / d30) ** (j / 700.0)) for j in range(700)] + [6.8]
+    require(pos_mags[0] == d30 and pos_mags[-1] == 6.8, "Exact grid endpoints [delta_30, 6.8] missing")
     grid = [0.0]
-    for j in range(701):
-        mag = (d30 * 1.01) * ((6.8 / (d30 * 1.01)) ** (j / 700.0))
+    for mag in pos_mags:
         grid.extend([-mag, mag])
+    require(len(grid) == 1403, f"Expected 1403 grid points, got {len(grid)}")
+
     for pt in grid:
-        mv = m_trunc(pt)
         rv = r_func(pt)
-        require(-mv <= rv <= mv, f"Truncated envelope M_{{30,6}} failed at u={pt}")
+        ev = math.hypot(rv, pt * pt)
+        mv = m_trunc(pt)
+        require(-ev <= rv <= ev, f"Same-domain majorant E(u) failed at u={pt}")
+        require(-mv <= rv <= mv, f"Truncated envelope M_{{30,6}}(u) failed at u={pt}")
+
+    # 2c. Sampled numerical illustration of Remark 4's two regularity witnesses:
+    #     (i) r_1(u) = |u|^{3/2} sin(1/u) at u_m = 1/(2*pi*m + pi/4) has E_1'(u_m) -> -infinity;
+    #     (ii) r_2(u) = u^4 sin(1/u^4) has unbounded r_2' yet |E_2'(u)| <= 4|u|^5 + 3|u| -> 0.
+    e1_slopes = []
+    for m in (10, 1000, 100000):
+        um = 1.0 / (2.0 * math.pi * m + 0.25 * math.pi)
+        s, c = math.sin(1.0 / um), math.cos(1.0 / um)
+        r1 = (um**1.5) * s
+        dr1 = 1.5 * math.sqrt(um) * s - (c / math.sqrt(um))
+        e1 = math.hypot(r1, um * um)
+        de1 = (r1 * dr1 + 2.0 * (um**3)) / e1
+        e1_slopes.append(de1)
+    require(e1_slopes[0] < -3.0 and e1_slopes[1] < -30.0 and e1_slopes[2] < -300.0, f"Unexpected E_1' growth: {e1_slopes}")
+
+    for k in (10, 100, 1000):
+        u2 = (2.0 * math.pi * k) ** (-0.25)  # cos(1/u2^4) = 1, so |r_2'(u2)| = 1/u2 -> +infinity
+        r2 = (u2**4) * math.sin(1.0 / (u2**4))
+        dr2 = 4.0 * (u2**3) * math.sin(1.0 / (u2**4)) - (1.0 / u2) * math.cos(1.0 / (u2**4))
+        e2 = math.hypot(r2, u2 * u2)
+        de2 = (r2 * dr2 + 2.0 * (u2**3)) / e2
+        require(abs(dr2) > 0.9 / u2 and abs(de2) <= 4.0 * (u2**5) + 3.0 * u2, "Remark 4 r_2 bound failed")
 
 
-def check_independence_witnesses():
-    # Specific failure witnesses for Proposition 5 operators:
+def check_independence_witnesses() -> None:
+    # Specific failure witnesses for Proposition 6 operators:
     def t_no_g(f, df, x):
         d = df(x)
         return d + (abs(d) / (1.0 + abs(d))) * math.atan(f(x + 1.0) - f(x) - d)
@@ -222,11 +232,11 @@ def check_independence_witnesses():
     require(abs(g_val - 1.0) < 1e-15 and abs(h_val) < 1e-15 and g_val > h_val, "T_{no-M} (M)-failure witness")
 
 
-def main():
+def main() -> None:
     check_symbolic_arch_and_shear_identities()
-    print("[PASS] 1. Symbolic arch derivative/bound polynomials in Q[delta,u] and shear identities verified.")
-    check_envelopes_on_everywhere_differentiable_witness()
-    print("[PASS] 2. Same-domain majorant and truncated M_{30,6} envelope (analytic annulus bounds on [delta_30, 6.8]) checked.")
+    print("[PASS] 1. Exact Q[delta,u] sharp arch slope (|phi_n'|<1) & 7-var shear equivariance/invariance verified.")
+    check_exact_thresholds_and_sampled_envelopes()
+    print("[PASS] 2. Exact Q thresholds delta_n=2^(-2n-4), common 1403-pt E & M_{30,6} grid [delta_30,6.8], and r_1/r_2 slopes checked.")
     check_independence_witnesses()
     print("[PASS] 3. Explicit failure witnesses for T_{no-G}, T_{no-F}, and T_{no-M} verified.")
     print("ALL CHECKS PASSED.")

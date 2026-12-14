@@ -1,5 +1,5 @@
 $ python3 anc/verify.py
-[PASS] 1. Symbolic arch derivative/bound polynomials in Q[delta,u] and shear identities verified.
-[PASS] 2. Same-domain majorant and truncated M_{30,6} envelope (analytic annulus bounds on [delta_30, 6.8]) checked.
+[PASS] 1. Exact Q[delta,u] sharp arch slope (|phi_n'|<1) & 7-var shear equivariance/invariance verified.
+[PASS] 2. Exact Q thresholds delta_n=2^(-2n-4), common 1403-pt E & M_{30,6} grid [delta_30,6.8], and r_1/r_2 slopes checked.
 [PASS] 3. Explicit failure witnesses for T_{no-G}, T_{no-F}, and T_{no-M} verified.
 ALL CHECKS PASSED.
