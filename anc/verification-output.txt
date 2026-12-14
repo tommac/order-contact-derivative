@@ -1,5 +1,5 @@
 $ python3 anc/verify.py
-[PASS] 1. Rational-arch derivative identities and uniform bound |phi'(u)| < 2 verified over Q.
-[PASS] 2. Integral-free global C^1 rational-spline majorant verified across 12 decades.
-[PASS] 3. Strict mutual independence of (G), (F), and (M) verified.
+[PASS] 1. Symbolic arch derivative/bound polynomials in Q[delta,u] and shear identities verified.
+[PASS] 2. Same-domain majorant and truncated M_{30,6} envelope (analytic annulus bounds on [delta_30, 6.8]) checked.
+[PASS] 3. Explicit failure witnesses for T_{no-G}, T_{no-F}, and T_{no-M} verified.
 ALL CHECKS PASSED.
